@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XMines</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+        
+        :root {
+            --primary: #3B82F6;
+            --primary-dark: #2563EB;
+            --secondary: #8B5CF6;
+            --accent: #10B981;
+            --success: #10B981;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+            --bg-dark: #0F172A;
+            --bg-card: #1E293B;
+            --bg-card-light: #334155;
+            --text: #F8FAFC;
+            --text-secondary: #94A3B8;
+            --border: #334155;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 10px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .screen {
+            display: none;
+            width: 100%;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        h1 {
+            font-size: 3.2rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+        
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border);
+        }
+        
+        .balance {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin: 10px 0;
+        }
+        
+        .balance-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border: none;
+            color: white;
+            padding: 16px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            margin: 8px 0;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+            display: inline-block;
+            width: 100%;
+            letter-spacing: -0.2px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), #059669);
+        }
+        
+        .btn-success:hover {
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #DC2626);
+        }
+        
+        .btn-danger:hover {
+            box-shadow: 0 6px 16px rgba(239, 68, 68, 0.4);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning), #D97706);
+        }
+        
+        .btn-warning:hover {
+            box-shadow: 0 6px 16px rgba(245, 158, 11, 0.4);
+        }
+        
+        .mines-selector {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            gap: 10px;
+        }
+        
+        .mine-option {
+            background: var(--bg-card);
+            padding: 15px 8px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            border: 2px solid transparent;
+        }
+        
+        .mine-option:hover {
+            background: var(--bg-card-light);
+        }
+        
+        .mine-option.selected {
+            background: rgba(59, 130, 246, 0.15);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+        
+        .mine-option h3 {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+            color: var(--primary);
+            font-weight: 700;
+        }
+        
+        .mine-option p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 6px;
+            margin: 15px 0;
+        }
+        
+        .cell {
+            aspect-ratio: 1;
+            background: var(--bg-card);
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cell::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(139,92,246,0.1));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .cell:hover::before {
+            opacity: 1;
+        }
+        
+        .cell:hover {
+            transform: scale(1.05);
+        }
+        
+        .cell.revealed {
+            background: var(--success);
+            cursor: default;
+            transform: scale(1);
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+        
+        .cell.revealed::before {
+            opacity: 0;
+        }
+        
+        .cell.mine {
+            background: var(--danger);
+            box-shadow: 0 0 15px var(--danger);
+            animation: pulse 0.5s infinite alternate;
+        }
+        
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.05); }
+        }
+        
+        .multiplier {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin: 10px 0;
+        }
+        
+        .multiplier-label {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .bet-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 15px 0;
+        }
+        
+        .bet-amount {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+        
+        .bet-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--bg-card);
+            color: var(--primary);
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid var(--border);
+        }
+        
+        .bet-btn:hover {
+            background: var(--bg-card-light);
+            border-color: var(--primary);
+        }
+        
+        .loading {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            animation: pulse 1.5s infinite;
+            color: var(--primary);
+            margin: 40px 0;
+        }
+        
+        .result {
+            font-size: 1.6rem;
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 16px;
+            font-weight: 700;
+        }
+        
+        .win {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            border: 2px solid var(--success);
+        }
+        
+        .lose {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: 2px solid var(--danger);
+        }
+        
+        .game-stats {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+            background: var(--bg-card);
+            padding: 15px;
+            border-radius: 16px;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 5px;
+            font-weight: 500;
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .action-buttons .btn {
+            width: auto;
+            flex: 1;
+        }
+        
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .logo {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+            padding: 8px 16px;
+            border-radius: 10px;
+            background: rgba(59, 130, 246, 0.1);
+        }
+        
+        .menu-toggle {
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            color: var(--primary);
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.2rem;
+        }
+        
+        .menu-toggle:hover {
+            background: var(--bg-card-light);
+            border-color: var(--primary);
+        }
+        
+        .game-menu {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            padding: 20px;
+        }
+        
+        .menu-content {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 25px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+        }
+        
+        .menu-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--primary);
+            text-align: center;
+        }
+        
+        .close-menu {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            color: var(--text);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.2rem;
+        }
+        
+        .close-menu:hover {
+            background: var(--bg-card-light);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .menu-section {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        .section-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title i {
+            margin-right: 8px;
+            width: 20px;
+        }
+        
+        /* Адаптация для мобильных устройств */
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .balance {
+                font-size: 1.8rem;
+            }
+            
+            .multiplier {
+                font-size: 1.8rem;
+            }
+            
+            .btn {
+                padding: 14px 20px;
+                font-size: 0.95rem;
+            }
+            
+            .grid {
+                gap: 5px;
+            }
+            
+            .cell {
+                font-size: 1rem;
+            }
+            
+            .mines-selector {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .mine-option {
+                width: 100%;
+                max-width: 200px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .action-buttons .btn {
+                width: 100%;
+            }
+            
+            .game-stats {
+                padding: 12px;
+            }
+            
+            .stat-value {
+                font-size: 1.1rem;
+            }
+        }
+        
+        /* Анимация появления ячеек */
+        @keyframes cellAppear {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .cell {
+            animation: cellAppear 0.3s ease;
+        }
+        
+        /* Стили для иконок */
+        .icon {
+            margin-right: 8px;
+        }
+        
+        /* Дополнительные декоративные элементы */
+        .decoration {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(59,130,246,0.1) 0%, rgba(139,92,246,0.05) 70%, transparent 100%);
+            z-index: -1;
+        }
+        
+        .decoration-1 {
+            top: -100px;
+            left: -100px;
+        }
+        
+        .decoration-2 {
+            bottom: -100px;
+            right: -100px;
+        }
+        
+        .bet-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(59, 130, 246, 0.1);
+            border-radius: 8px;
+        }
+        
+        .bet-info-item {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .bet-info-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .bet-info-label {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+        
+        /* Стили для экрана загрузки */
+        .loading-logo {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            padding: 10px 20px;
+            border-radius: 12px;
+            background: rgba(59, 130, 246, 0.1);
+            display: inline-block;
+            margin-bottom: 30px;
+        }
+        
+        .payment-methods {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .payment-btn {
+            flex: 1;
+            padding: 12px;
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .payment-btn:hover {
+            background: var(--bg-card-light);
+            border-color: var(--primary);
+        }
+        
+        .payment-btn i {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        
+        .payment-btn.active {
+            background: rgba(59, 130, 246, 0.15);
+            border-color: var(--primary);
+        }
+        
+        .payment-amount {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="decoration decoration-1"></div>
+    <div class="decoration decoration-2"></div>
+    
+    <div class="container">
+        <!-- Экран загрузки -->
+        <div id="loading-screen" class="screen active">
+            <div class="loading-logo">GETGAMES</div>
+            <h1>XMines</h1>
+            <div class="loading">
+                <i class="fas fa-spinner fa-spin"></i> Загрузка...
+            </div>
+        </div>
+        
+        <!-- Игровой экран с интегрированным меню -->
+        <div id="game-screen" class="screen">
+            <div class="game-header">
+                <div class="logo">XMINES</div>
+                <div class="menu-toggle" id="menu-toggle">
+                    <i class="fas fa-cog"></i>
+                </div>
+            </div>
+            
+            <div class="game-stats">
+                <div class="stat">
+                    <div class="stat-value"><span id="game-balance">1000</span> ₽</div>
+                    <div class="stat-label">Баланс</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value"><span id="multiplier">1.0</span>x</div>
+                    <div class="stat-label">Множитель</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value"><span id="potential-win">0</span> ₽</div>
+                    <div class="stat-label">Выигрыш</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="multiplier-label">Текущий множитель</div>
+                <div class="multiplier"><span id="current-multiplier">1.0</span>x</div>
+            </div>
+            
+            <div class="grid" id="game-grid">
+                <!-- Ячейки будут созданы через JS -->
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn" id="start-game-btn">
+                    <i class="fas fa-play icon"></i>Начать игру
+                </button>
+                <button class="btn btn-success" id="cashout" style="display: none;">
+                    <i class="fas fa-hand-holding-usd icon"></i>Забрать выигрыш
+                </button>
+            </div>
+            
+            <!-- Встроенное меню -->
+            <div class="game-menu" id="game-menu">
+                <div class="menu-content">
+                    <div class="close-menu" id="close-menu">
+                        <i class="fas fa-times"></i>
+                    </div>
+                    <div class="menu-title">
+                        <i class="fas fa-sliders-h"></i>Настройки игры
+                    </div>
+                    
+                    <div class="menu-section">
+                        <div class="section-title">
+                            <i class="fas fa-wallet"></i>Баланс
+                        </div>
+                        <div class="card">
+                            <div class="balance"><i class="fas fa-coins icon"></i><span id="balance">1000</span> ₽</div>
+                            <div class="section-title" style="margin-top: 15px;">
+                                <i class="fas fa-credit-card"></i>Пополнение баланса
+                            </div>
+                            <div class="payment-methods">
+                                <div class="payment-btn active" data-method="sbp">
+                                    <i class="fas fa-university"></i>
+                                    <span>СБП</span>
+                                </div>
+                                <div class="payment-btn" data-method="crypto">
+                                    <i class="fab fa-bitcoin"></i>
+                                    <span>Крипта</span>
+                                </div>
+                            </div>
+                            <div class="payment-amount">500 ₽</div>
+                            <button class="btn btn-success" id="add-balance">
+                                <i class="fas fa-plus icon"></i>Пополнить баланс
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="menu-section">
+                        <div class="section-title">
+                            <i class="fas fa-bomb"></i>Сложность
+                        </div>
+                        <div class="mines-selector">
+                            <div class="mine-option selected" data-mines="3">
+                                <h3>3 мины</h3>
+                                <p>Множитель x1.5</p>
+                            </div>
+                            <div class="mine-option" data-mines="6">
+                                <h3>6 мин</h3>
+                                <p>Множитель x2.0</p>
+                            </div>
+                            <div class="mine-option" data-mines="12">
+                                <h3>12 мин</h3>
+                                <p>Множитель x3.0</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="menu-section">
+                        <div class="section-title">
+                            <i class="fas fa-coins"></i>Ставка
+                        </div>
+                        <div class="card">
+                            <div class="bet-controls">
+                                <div class="bet-btn" id="decrease-bet">-</div>
+                                <div class="bet-amount"><span id="bet-amount">10</span> ₽</div>
+                                <div class="bet-btn" id="increase-bet">+</div>
+                            </div>
+                            <div class="bet-info">
+                                <div class="bet-info-item">
+                                    <div class="bet-info-value" id="min-multiplier">1.5x</div>
+                                    <div class="bet-info-label">Мин. множитель</div>
+                                </div>
+                                <div class="bet-info-item">
+                                    <div class="bet-info-value" id="max-win">15 ₽</div>
+                                    <div class="bet-info-label">Макс. выигрыш</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="btn" id="start-game">
+                        <i class="fas fa-play icon"></i>Начать игру
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Экран результата -->
+        <div id="result-screen" class="screen">
+            <div class="logo">XMINES</div>
+            
+            <div class="result" id="result-message">
+                <i class="fas fa-trophy icon"></i>Вы выиграли!
+            </div>
+            
+            <div class="card">
+                <div class="balance-label">Ваш баланс</div>
+                <div class="balance"><i class="fas fa-coins icon"></i><span id="result-balance">1000</span> ₽</div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn" id="play-again">
+                    <i class="fas fa-redo icon"></i>Играть снова
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Элементы DOM
+        const screens = {
+            loading: document.getElementById('loading-screen'),
+            game: document.getElementById('game-screen'),
+            result: document.getElementById('result-screen')
+        };
+        
+        const balanceElements = {
+            game: document.getElementById('game-balance'),
+            menu: document.getElementById('balance'),
+            result: document.getElementById('result-balance')
+        };
+        
+        const betAmountElement = document.getElementById('bet-amount');
+        const multiplierElement = document.getElementById('multiplier');
+        const currentMultiplierElement = document.getElementById('current-multiplier');
+        const potentialWinElement = document.getElementById('potential-win');
+        const resultMessageElement = document.getElementById('result-message');
+        const gameGrid = document.getElementById('game-grid');
+        const gameMenu = document.getElementById('game-menu');
+        const menuToggle = document.getElementById('menu-toggle');
+        const closeMenu = document.getElementById('close-menu');
+        const minMultiplierElement = document.getElementById('min-multiplier');
+        const maxWinElement = document.getElementById('max-win');
+        const startGameBtn = document.getElementById('start-game-btn');
+        const cashoutBtn = document.getElementById('cashout');
+        
+        // Кнопки
+        const mineOptions = document.querySelectorAll('.mine-option');
+        const decreaseBetBtn = document.getElementById('decrease-bet');
+        const increaseBetBtn = document.getElementById('increase-bet');
+        const startGameMenuBtn = document.getElementById('start-game');
+        const addBalanceBtn = document.getElementById('add-balance');
+        const playAgainBtn = document.getElementById('play-again');
+        const paymentBtns = document.querySelectorAll('.payment-btn');
+        
+        // Игровые переменные
+        let balance = 1000;
+        let betAmount = 10;
+        let selectedMines = 3;
+        let multiplier = 1.0;
+        let gameActive = false;
+        let minesPositions = [];
+        let revealedCells = 0;
+        let totalSafeCells = 0;
+        let currentWin = 0;
+        let selectedPaymentMethod = 'sbp';
+        
+        // Множители для разных количеств мин
+        const multipliers = {
+            3: 1.5,
+            6: 2.0,
+            12: 3.0
+        };
+        
+        // Инициализация игры
+        function init() {
+            // Имитация загрузки
+            setTimeout(() => {
+                screens.loading.classList.remove('active');
+                screens.game.classList.add('active');
+                updateBalance();
+                updateBetInfo();
+                createGameGrid();
+                updateGameButtons();
+            }, 1500);
+            
+            // Настройка событий
+            setupEventListeners();
+        }
+        
+        // Настройка обработчиков событий
+        function setupEventListeners() {
+            // Открытие/закрытие меню
+            menuToggle.addEventListener('click', () => {
+                gameMenu.style.display = 'flex';
+            });
+            
+            closeMenu.addEventListener('click', () => {
+                gameMenu.style.display = 'none';
+            });
+            
+            // Выбор количества мин
+            mineOptions.forEach(option => {
+                option.addEventListener('click', () => {
+                    mineOptions.forEach(opt => opt.classList.remove('selected'));
+                    option.classList.add('selected');
+                    selectedMines = parseInt(option.dataset.mines);
+                    updateBetInfo();
+                });
+            });
+            
+            // Выбор метода оплаты
+            paymentBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    paymentBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    selectedPaymentMethod = btn.dataset.method;
+                });
+            });
+            
+            // Изменение ставки
+            decreaseBetBtn.addEventListener('click', () => {
+                if (betAmount > 10) {
+                    betAmount -= 10;
+                    updateBetAmount();
+                    updateBetInfo();
+                }
+            });
+            
+            increaseBetBtn.addEventListener('click', () => {
+                if (betAmount < balance) {
+                    betAmount += 10;
+                    updateBetAmount();
+                    updateBetInfo();
+                }
+            });
+            
+            // Начало игры из меню
+            startGameMenuBtn.addEventListener('click', startGame);
+            
+            // Начало игры с основной кнопки
+            startGameBtn.addEventListener('click', () => {
+                gameMenu.style.display = 'flex';
+            });
+            
+            // Пополнение баланса
+            addBalanceBtn.addEventListener('click', addBalance);
+            
+            // Забрать выигрыш
+            cashoutBtn.addEventListener('click', cashout);
+            
+            // Играть снова
+            playAgainBtn.addEventListener('click', startGame);
+        }
+        
+        // Обновление отображения баланса
+        function updateBalance() {
+            balanceElements.game.textContent = Math.floor(balance);
+            balanceElements.menu.textContent = Math.floor(balance);
+            balanceElements.result.textContent = Math.floor(balance);
+        }
+        
+        // Обновление отображения ставки
+        function updateBetAmount() {
+            betAmountElement.textContent = betAmount;
+        }
+        
+        // Обновление информации о ставке
+        function updateBetInfo() {
+            const minMultiplier = multipliers[selectedMines];
+            const maxWin = Math.floor(betAmount * minMultiplier);
+            
+            minMultiplierElement.textContent = minMultiplier.toFixed(1) + 'x';
+            maxWinElement.textContent = maxWin + ' ₽';
+        }
+        
+        // Обновление потенциального выигрыша
+        function updatePotentialWin() {
+            currentWin = betAmount * multiplier;
+            potentialWinElement.textContent = Math.floor(currentWin);
+        }
+        
+        // Обновление кнопок игры
+        function updateGameButtons() {
+            if (gameActive) {
+                startGameBtn.style.display = 'none';
+                cashoutBtn.style.display = 'block';
+            } else {
+                startGameBtn.style.display = 'block';
+                cashoutBtn.style.display = 'none';
+            }
+        }
+        
+        // Пополнение баланса
+        function addBalance() {
+            const amount = 500;
+            let message = '';
+            
+            if (selectedPaymentMethod === 'sbp') {
+                message = `Оплата через СБП ${amount} ₽`;
+                // Здесь будет интеграция с СБП
+            } else {
+                message = `Оплата криптовалютой ${amount} ₽`;
+                // Здесь будет интеграция с криптоплатежами
+            }
+            
+            alert(message);
+            
+            balance += amount;
+            updateBalance();
+            
+            // Анимация пополнения
+            addBalanceBtn.innerHTML = '<i class="fas fa-check icon"></i>Баланс пополнен!';
+            setTimeout(() => {
+                addBalanceBtn.innerHTML = '<i class="fas fa-plus icon"></i>Пополнить баланс';
+            }, 1500);
+        }
+        
+        // Начало игры
+        function startGame() {
+            if (betAmount > balance) {
+                alert('Недостаточно средств!');
+                return;
+            }
+            
+            // Сброс игровых переменных
+            balance -= betAmount;
+            multiplier = 1.0;
+            gameActive = true;
+            revealedCells = 0;
+            currentWin = 0;
+            
+            // Создание игрового поля
+            createGameGrid();
+            
+            // Расчет общего количества безопасных ячеек
+            totalSafeCells = 36 - selectedMines;
+            
+            // Обновление интерфейса
+            updateBalance();
+            multiplierElement.textContent = Math.floor(multiplier * 10) / 10;
+            currentMultiplierElement.textContent = Math.floor(multiplier * 10) / 10;
+            updatePotentialWin();
+            updateGameButtons();
+            
+            // Закрыть меню
+            gameMenu.style.display = 'none';
+            
+            // Показать игровой экран
+            showScreen('game');
+        }
+        
+        // Создание игрового поля
+        function createGameGrid() {
+            gameGrid.innerHTML = '';
+            minesPositions = [];
+            
+            // Генерация позиций мин
+            while (minesPositions.length < selectedMines) {
+                const randomPos = Math.floor(Math.random() * 36);
+                if (!minesPositions.includes(randomPos)) {
+                    minesPositions.push(randomPos);
+                }
+            }
+            
+            // Создание ячеек
+            for (let i = 0; i < 36; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.dataset.index = i;
+                
+                cell.addEventListener('click', () => revealCell(i, cell));
+                
+                gameGrid.appendChild(cell);
+            }
+        }
+        
+        // Открытие ячейки
+        function revealCell(index, cell) {
+            if (!gameActive || cell.classList.contains('revealed')) {
+                return;
+            }
+            
+            cell.classList.add('revealed');
+            
+            // Проверка на мину
+            if (minesPositions.includes(index)) {
+                // Игрок наступил на мину
+                cell.classList.add('mine');
+                cell.innerHTML = '💥';
+                gameOver(false);
+                return;
+            }
+            
+            // Увеличение множителя
+            const baseMultiplier = multipliers[selectedMines];
+            multiplier += (baseMultiplier - 1) / totalSafeCells;
+            multiplierElement.textContent = Math.floor(multiplier * 10) / 10;
+            currentMultiplierElement.textContent = Math.floor(multiplier * 10) / 10;
+            
+            revealedCells++;
+            updatePotentialWin();
+            
+            // Ячейка становится зеленой при открытии
+            cell.style.background = 'var(--success)';
+            cell.style.boxShadow = '0 0 10px rgba(16, 185, 129, 0.5)';
+            
+            // Проверка на победу (все безопасные ячейки открыты)
+            if (revealedCells === totalSafeCells) {
+                gameOver(true);
+            }
+        }
+        
+        // Забрать выигрыш
+        function cashout() {
+            if (!gameActive || revealedCells === 0) {
+                return;
+            }
+            
+            currentWin = betAmount * multiplier;
+            balance += Math.floor(currentWin);
+            updateBalance();
+            
+            resultMessageElement.innerHTML = `<i class="fas fa-trophy icon"></i>Вы выиграли ${Math.floor(currentWin)} ₽!`;
+            resultMessageElement.className = 'result win';
+            
+            gameActive = false;
+            updateGameButtons();
+            showScreen('result');
+        }
+        
+        // Конец игры
+        function gameOver(isWin) {
+            gameActive = false;
+            updateGameButtons();
+            
+            // Показать все мины
+            minesPositions.forEach(pos => {
+                const mineCell = document.querySelector(`.cell[data-index="${pos}"]`);
+                mineCell.classList.add('mine');
+                mineCell.innerHTML = '💣';
+            });
+            
+            if (isWin) {
+                currentWin = betAmount * multiplier;
+                balance += Math.floor(currentWin);
+                updateBalance();
+                
+                resultMessageElement.innerHTML = `<i class="fas fa-trophy icon"></i>Победа! Вы выиграли ${Math.floor(currentWin)} ₽!`;
+                resultMessageElement.className = 'result win';
+            } else {
+                resultMessageElement.innerHTML = `<i class="fas fa-bomb icon"></i>Вы проиграли! Попробуйте еще раз.`;
+                resultMessageElement.className = 'result lose';
+            }
+            
+            setTimeout(() => {
+                showScreen('result');
+            }, 1500);
+        }
+        
+        // Переключение экранов
+        function showScreen(screenName) {
+            Object.values(screens).forEach(screen => {
+                screen.classList.remove('active');
+            });
+            screens[screenName].classList.add('active');
+        }
+        
+        // Запуск игры
+        init();
+    </script>
+</body>
+</html>
